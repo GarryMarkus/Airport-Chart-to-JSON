@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.example/airport_chart.schema.json",
+  "title": "Airport Chart Extracted JSON",
+  "description": "Structured georeferenced features extracted from an airport chart PDF. Coordinates are [latitude, longitude] in WGS84 decimal degrees; page coordinates are [x, y] in PDF points from top-left.",
+  "type": "object",
+  "required": ["icao", "runways", "taxiways", "buildings", "hotSpots", "stands", "lights"],
+  "properties": {
+    "icao": {
+      "type": ["string", "null"],
+      "pattern": "^[A-Z]{4}$",
+      "description": "Four-letter ICAO airport identifier, or null if unreadable."
+    },
+    "runways": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/runway" }
+    },
+    "taxiways": {
+      "type": "object",
+      "description": "Map of taxiway designator to list of centrelines (polylines).",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/latLon" }
+        }
+      }
+    },
+    "buildings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/pointFeature" }
+    },
+    "hotSpots": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/pointFeature" }
+    },
+    "stands": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/standFeature" }
+    },
+    "lights": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/pointFeature" }
+    }
+  },
+  "$defs": {
+    "latLon": {
+      "type": "array",
+      "prefixItems": [
+        { "type": "number", "minimum": -90, "maximum": 90 },
+        { "type": "number", "minimum": -180, "maximum": 180 }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "pagePoint": {
+      "type": "array",
+      "prefixItems": [
+        { "type": "number", "minimum": 0 },
+        { "type": "number", "minimum": 0 }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "runwayEnd": {
+      "type": "object",
+      "required": ["id", "heading", "displacedM", "threshold", "page"],
+      "properties": {
+        "id": { "type": ["string", "null"] },
+        "heading": { "type": ["number", "null"], "minimum": 0, "maximum": 360 },
+        "displacedM": { "type": ["number", "null"], "minimum": 0 },
+        "threshold": { "oneOf": [{ "$ref": "#/$defs/latLon" }, { "type": "null" }] },
+        "page": { "oneOf": [{ "$ref": "#/$defs/pagePoint" }, { "type": "null" }] },
+        "pageNumber": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "runway": {
+      "type": "object",
+      "required": ["id", "lengthM", "widthM", "ends"],
+      "properties": {
+        "id": { "type": ["string", "null"] },
+        "lengthM": { "type": ["number", "null"], "minimum": 0 },
+        "widthM": { "type": ["number", "null"], "minimum": 0 },
+        "ends": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/runwayEnd" }
+        },
+        "pageNumber": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "pointFeature": {
+      "type": "object",
+      "required": ["id", "point", "page"],
+      "properties": {
+        "id": { "type": ["string", "null"] },
+        "point": { "oneOf": [{ "$ref": "#/$defs/latLon" }, { "type": "null" }] },
+        "page": { "oneOf": [{ "$ref": "#/$defs/pagePoint" }, { "type": "null" }] },
+        "pageNumber": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "standFeature": {
+      "type": "object",
+      "required": ["id", "apron", "point", "page"],
+      "properties": {
+        "id": { "type": ["string", "null"] },
+        "apron": { "type": ["string", "null"] },
+        "point": { "oneOf": [{ "$ref": "#/$defs/latLon" }, { "type": "null" }] },
+        "page": { "oneOf": [{ "$ref": "#/$defs/pagePoint" }, { "type": "null" }] },
+        "pageNumber": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}
